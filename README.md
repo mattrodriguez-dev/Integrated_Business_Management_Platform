@@ -99,7 +99,7 @@ chatbot_config_files/prompt.txt   # instrucciones y descripciones de productos
 6. Iniciar: `uvicorn main:app`
 
 Páginas: `http://localhost:8000` (landing), `/crm` (Kanban), `/erp` (dashboard).
-Sin GPU el chatbot funciona en CPU, pero es mucho más lento (testeado en una Nvidia 3050 VRAM 6gb usando la configuración de parámetros definidas en el programa).
+Sin GPU el chatbot funciona en CPU, pero es mucho más lento (testeado con éxito en una Nvidia GeForce RTX 3050 VRAM 6GB usando la configuración de parámetros definidas en el programa).
 
 ## Limitaciones conocidas y próximos pasos
 - `/crm` y `/erp` **no tienen autenticación** (en futuras versiones añadiré un inicio de sesión y un sistema basado en roles para proporcionar acceso a las funciones de CRM y ERP).
