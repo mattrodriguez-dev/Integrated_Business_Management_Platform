@@ -101,7 +101,7 @@ chatbot_config_files/prompt.txt   # instrucciones y descripciones de productos
 Páginas de uso: `http://localhost:8000` (landing page), `/crm` (pipeline comercial tipo Kanban), `/erp` (dashboard).
 
 Sin GPU el chatbot funciona en CPU, pero es considerablemente más lento. 
-Este sistema fue testeado con éxito en una Nvidia GeForce RTX 3050 VRAM 6GB usando la configuración de parámetros definidas en el programa.
+Este sistema fue testeado con éxito en una NVIDIA GeForce RTX 3050 VRAM 6GB usando la configuración de parámetros definidas en el programa.
 
 ## Limitaciones conocidas y próximos pasos
 - `/crm` y `/erp` **no tienen autenticación** (en futuras versiones añadiré un inicio de sesión y un sistema basado en roles para proporcionar acceso a las funciones de CRM y ERP).
