@@ -89,7 +89,7 @@ chatbot_config_files/prompt.txt   # instrucciones y descripciones de productos
 ## Instalación (Windows, Python 3.10)
 1. Instalar **PostgreSQL** y crear la base: `CREATE DATABASE empresa321 ENCODING 'UTF8' TEMPLATE template0;`
 2. Crear y activar el entorno: `python -m venv venv310` y `venv310\Scripts\activate`
-3. Instalar PyTorch con CUDA 12.6 y luego el resto:
+3. Instalar PyTorch con CUDA 12.6 y luego el resto de dependencias:
    ```
    python -m pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu126 --extra-index-url https://pypi.org/simple
    pip install -r requirements.txt
