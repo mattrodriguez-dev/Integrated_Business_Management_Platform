@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ERP – Empresa 321!</title>
+<link rel="icon" type="image/png" href="/multimedia_resources/icons/landing_page_icon.png">
+<style>
+:root{--ink:#14101a;--plum:#a21d5b;--mut:#5b5566;--line:#d9d2e3}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#f3dfee,#e9d9f7);min-height:100vh}
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:24px}.k{color:#a05472}.sub{font-size:12px;color:var(--mut);margin:2px 0 0}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 2px 10px rgba(80,20,110,.12)}
+.ctl input,.ctl select{font:13px inherit;font-family:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff}
+.nav{margin-left:auto}
+.nav a{display:inline-block;color:#a21d5b;font-weight:700;font-size:13px;text-decoration:none;padding:8px 14px;border-radius:8px;transition:box-shadow .2s,text-shadow .2s,background .2s}
+.nav a:hover,.nav a:focus-visible{background:rgba(255,255,255,.7);box-shadow:0 0 0 2px #e9a6cb,0 0 18px 3px rgba(224,80,143,.45);text-shadow:0 0 8px rgba(224,80,143,.6)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.stack{display:grid;gap:14px;align-content:start}
+.box{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 10px rgba(80,20,110,.12);transition:box-shadow .2s,transform .2s}
+.box:hover{box-shadow:0 0 0 2px #e9a6cb,0 0 22px 4px rgba(224,80,143,.4);transform:translateY(-2px)}
+.box h3{margin:0 0 10px;font-size:14px}.box h3 small{font-weight:400;color:var(--mut);margin-left:6px}
+.leg{display:flex;gap:16px;font-size:11px;color:var(--mut);margin-bottom:4px}.leg i{display:inline-block;width:22px;border-top:3px solid var(--plum);vertical-align:middle;margin-right:5px}.leg i.d{border-top:2px dashed #c58cff}
+.dn{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.dn svg{width:170px;flex:none}
+.rows{flex:1;min-width:220px;font-size:12px}.rows div{display:grid;grid-template-columns:14px 1fr 48px 92px;gap:6px;padding:3px 0;align-items:center}
+.rows b{display:inline-block;width:10px;height:10px;border-radius:50%}.rows span:nth-child(3),.rows span:nth-child(4){text-align:right}
+.bar{display:grid;grid-template-columns:150px 1fr 100px;gap:8px;align-items:center;font-size:12px;margin:7px 0}
+.bar i{display:block;height:12px;background:linear-gradient(90deg,#a21d5b,#e0508f);border-radius:3px}.bar span:last-child{text-align:right;font-weight:600}
+.empty{color:var(--mut);font-size:12px;padding:8px 0}
+.tbs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tb h4{margin:0 0 6px;font-size:12px;text-transform:capitalize}
+.sc{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:8px;scrollbar-color:#b9aac9 transparent}
+table{border-collapse:collapse;width:100%;font-size:12px}th{position:sticky;top:0;background:#f4eaf8;text-align:left;padding:6px;border-bottom:1px solid var(--line);z-index:1}
+td{border-bottom:1px solid #eee;padding:0}td input{width:100%;border:0;background:transparent;font:12px inherit;font-family:inherit;padding:6px;color:var(--ink)}
+td input:focus{outline:2px solid var(--plum);background:#fff8fc}td input.ok{background:#e4f6ea}td:nth-child(1){min-width:170px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.tbs{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><div><h1>Dashboard <span class="k">ERP</span> – Empresa 321!</h1><p class="sub">Resumen general de la gestión de su empresa</p></div>
+<div class="ctl"><select id="pre"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="month">Este mes</option><option value="custom">Personalizado</option></select>
+<input type="date" id="from"> – <input type="date" id="to"></div>
+<div class="nav"><a href="/crm">CRM Kanban →</a></div></div>
+<div class="grid">
+ <div class="stack">
+  <div class="box"><h3>Evolución de ingresos por ventas (acumulado)</h3><div class="leg"><span><i></i><span id="l1"></span></span><span><i class="d"></i>Ventas período anterior</span></div><div id="line"></div></div>
+  <div class="box"><h3>Top rubros por ventas <small class="per"></small></h3><div id="bars"></div></div>
+ </div>
+ <div class="stack">
+  <div class="box"><h3>Ventas por tipo de cliente <small class="per"></small></h3><div class="dn" id="d1"></div></div>
+  <div class="box"><h3>Ventas por canal de venta <small class="per"></small></h3><div class="dn" id="d2"></div></div>
+ </div>
+</div>
+<div class="box" style="margin-top:14px"><h3>Control de tablas de stock y precio unitario de los productos <small>Los cambios se guardan al confirmar cada celda</small></h3><div class="tbs" id="tables"></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=x=>'$ '+Math.round(x).toLocaleString('es-AR');
+const short=v=>v>=1e6?'$ '+(v/1e6).toFixed(1).replace('.0','')+'M':v>=1e3?'$ '+Math.round(v/1e3)+'K':'$ '+Math.round(v);
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const fmt=s=>s.split('-').reverse().join('/');
+const COL=["#a21d5b","#e0508f","#c58cff","#5a2a6e","#f3a6cb","#8a5fd0","#a05472"];
+function preset(){const v=$('#pre').value;if(v==='custom')return;const e=new Date(),s=new Date();
+ if(v==='month')s.setDate(1);else s.setDate(e.getDate()-(+v-1));$('#from').value=iso(s);$('#to').value=iso(e);}
+function line(d){const W=640,H=230,L=58,R=12,T=12,B=26,n=d.labels.length,mx=Math.max(1,...d.current,...d.previous)*1.08;
+ const x=i=>L+(n<2?0:i*(W-L-R)/(n-1)),y=v=>T+(H-T-B)*(1-v/mx),pts=a=>a.map((v,i)=>x(i)+','+y(v)).join(' ');
+ let g='';for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eadff3"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#5b5566">${short(v)}</text>`;}
+ const st=Math.max(1,Math.ceil(n/6));d.labels.forEach((l,i)=>{if(i%st===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#5b5566">${l.slice(8)}/${l.slice(5,7)}</text>`;});
+ const dots=n<=45?d.current.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="#a21d5b"/>`).join(''):'';
+ $('#line').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0508f" stop-opacity=".25"/><stop offset="1" stop-color="#e0508f" stop-opacity="0"/></linearGradient></defs>${g}<polygon points="${x(0)},${y(0)} ${pts(d.current)} ${x(n-1)},${y(0)}" fill="url(#ar)"/><polyline points="${pts(d.previous)}" fill="none" stroke="#c58cff" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${pts(d.current)}" fill="none" stroke="#a21d5b" stroke-width="2.5"/>${dots}</svg>`;}
+function donut(el,items,total){const R=62,C=2*Math.PI*R;let off=0,s=`<svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="${R}" fill="none" stroke="#efe6f5" stroke-width="26"/>`;
+ items.forEach((it,i)=>{if(it.amount<=0)return;const l=C*it.amount/total;s+=`<circle cx="90" cy="90" r="${R}" fill="none" stroke="${COL[i%7]}" stroke-width="26" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=l;});
+ s+=`<text x="90" y="86" text-anchor="middle" font-size="11" fill="#5b5566">Total</text><text x="90" y="104" text-anchor="middle" font-size="13" font-weight="700">${money(total)}</text></svg>`;
+ $(el).innerHTML=s+'<div class="rows">'+items.map((it,i)=>`<div><b style="background:${COL[i%7]}"></b><span>${esc(it.name)}</span><span>${it.pct}%</span><span>${money(it.amount)}</span></div>`).join('')+'</div>';}
+async function load(){const s=$('#from').value,e=$('#to').value;if(!s||!e)return;
+ const r=await fetch(`/api/erp/summary?start=${s}&end=${e}`);if(!r.ok){alert('Rango de fechas inválido');return;}const d=await r.json();
+ $('#l1').textContent=`Ventas ${fmt(s)} - ${fmt(e)}`;document.querySelectorAll('.per').forEach(x=>x.textContent=`${fmt(s)} - ${fmt(e)}`);
+ line(d);donut('#d1',d.client_types,d.client_total);donut('#d2',d.channels,d.channel_total);
+ const mx=Math.max(1,...d.categories.map(c=>c.amount));
+ $('#bars').innerHTML=d.categories.map(c=>`<div class="bar"><span>${esc(c.name)}</span><span><i style="width:${100*c.amount/mx}%"></i></span><span>${money(c.amount)}</span></div>`).join('')||'<div class="empty">Sin ventas en el período</div>';}
+async function loadCat(){const c=await (await fetch('/api/erp/catalog')).json();
+ $('#tables').innerHTML=Object.entries(c).map(([cat,rows])=>`<div class="tb"><h4>${esc(cat)}</h4><div class="sc"><table><thead><tr><th>Producto</th><th>Precio Unitario</th><th>Stock disponible</th></tr></thead><tbody>`+rows.map((p,i)=>`<tr data-cat="${esc(cat)}" data-i="${i}"><td><input data-f="name" value="${esc(p.name)}"></td><td><input data-f="price" type="number" min="0" step="any" value="${p.price}"></td><td><input data-f="stock" type="number" min="0" step="1" value="${p.stock}"></td></tr>`).join('')+'</tbody></table></div></div>').join('');}
+$('#tables').addEventListener('change',async e=>{const t=e.target,tr=t.closest('tr');if(!tr)return;const f=t.dataset.f,b={category:tr.dataset.cat,index:+tr.dataset.i};
+ if(f==='name')b.name=t.value;else{if(t.value===''||isNaN(+t.value)){loadCat();return;}b[f]=+t.value;}
+ const r=await fetch('/api/erp/catalog/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+ if(r.ok){t.classList.add('ok');setTimeout(()=>t.classList.remove('ok'),900);}else{const j=await r.json().catch(()=>({}));alert(typeof j.detail==='string'?j.detail:'Valor inválido');loadCat();}});
+$('#pre').onchange=()=>{preset();load();};$('#from').onchange=$('#to').onchange=()=>{$('#pre').value='custom';load();};
+preset();load();loadCat();
+setInterval(()=>{load();if(!document.activeElement.closest('#tables'))loadCat();},30000);
+</script></body></html>

@@ -1,0 +1,22 @@
+--index-url https://download.pytorch.org/whl/cu126
+--extra-index-url https://pypi.org/simple
+
+# PyTorch con CUDA 12.6 (GPU NVIDIA)
+torch==2.6.0
+torchvision==0.21.0
+torchaudio==2.6.0
+
+# Backend
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+pydantic[email]>=2.7
+python-dotenv>=1.0
+
+# Modelo local (mismas versiones que local_llm_gui.py)
+transformers==5.17.0
+accelerate==1.15.0
+bitsandbytes==0.50.2
+huggingface_hub==1.32.0
+safetensors==0.8.0

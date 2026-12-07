@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRM – Empresa 321!</title>
+<link rel="icon" type="image/png" href="/multimedia_resources/icons/landing_page_icon.png">
+<style>
+body{margin:0;padding:20px;font-family:"Segoe UI",system-ui,sans-serif;color:#14101a;background:linear-gradient(135deg,#f3dfee,#e9d9f7);min-height:100vh}
+h1{margin:0 0 14px;font-size:22px}.k{color:#a05472}
+.top{display:flex;align-items:center;gap:18px;margin-bottom:14px}.top h1{margin:0}
+.nav{margin-left:auto}
+.nav a{display:inline-block;color:#a21d5b;font-weight:700;font-size:13px;text-decoration:none;padding:8px 14px;border-radius:8px;transition:box-shadow .2s,text-shadow .2s,background .2s}
+.nav a:hover,.nav a:focus-visible{background:rgba(255,255,255,.7);box-shadow:0 0 0 2px #e9a6cb,0 0 18px 3px rgba(224,80,143,.45);text-shadow:0 0 8px rgba(224,80,143,.6)}
+h3{margin:0 0 6px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{background:#fff;border-radius:10px;padding:12px;box-shadow:0 2px 10px rgba(80,20,110,.12)}.kpi b{display:block;font-size:26px;color:#a21d5b}.kpi span{font-size:12px;color:#5b5566}
+.board{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:10px;overflow-x:auto;margin:16px 0}
+.col{background:rgba(255,255,255,.6);border-radius:10px;padding:8px;min-height:280px}.col.over{outline:2px dashed #a21d5b}
+.col h2{font-size:13px;margin:2px 4px 8px}.col h2 span{color:#a21d5b}
+.card{background:#fff;border-radius:8px;padding:9px;margin-bottom:8px;font-size:12px;cursor:grab;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.card b{font-size:13px}.card small{display:block;color:#5b5566;margin-top:2px}
+.lists{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lists>div{background:#fff;border-radius:10px;padding:12px;font-size:13px}
+.o{color:#e07b00;font-weight:600}.r{color:#c0182d;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.kpi,.lists>div,.card,.col{transition:box-shadow .2s,transform .2s}}
+.kpi:hover,.lists>div:hover{box-shadow:0 0 0 2px #e9a6cb,0 0 22px 4px rgba(224,80,143,.45);transform:translateY(-2px)}
+.card:hover{box-shadow:0 0 0 2px #e9a6cb,0 0 16px 3px rgba(224,80,143,.45)}
+.col:hover{box-shadow:0 0 0 2px #e9a6cb,0 0 18px 3px rgba(224,80,143,.3)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.lists{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><h1><span class="k">CRM</span> · Pipeline comercial <span class="k">Kanban</span> – Empresa 321!</h1><div class="nav"><a href="/erp">Dashboard ERP →</a></div></div>
+<div class="kpis" id="kpis"></div><div class="board" id="board"></div>
+<div class="lists"><div><h3>Productos más vendidos</h3><div id="top"></div></div><div><h3>Stock bajo (≤10)</h3><div id="low"></div></div><div><h3>Sin stock</h3><div id="out"></div></div></div>
+<script>
+const ST=[["nuevo_lead","1. Nuevo lead"],["pendiente_contacto","2. Pendiente de contacto"],["contactado","3. Contactado"],["cotizacion_enviada","4. Cotización enviada"],["venta_ganada","5. Venta ganada"],["venta_perdida","6. Venta perdida"]];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=x=>'$'+Math.round(x).toLocaleString('es-AR');
+async function load(){
+ const[b,d]=await Promise.all([fetch('/api/crm/board').then(r=>r.json()),fetch('/api/crm/dashboard').then(r=>r.json())]);
+ $('#board').innerHTML=ST.map(([k,t])=>{const c=b.filter(x=>x.stage===k);
+  return `<div class="col" data-stage="${k}"><h2>${t} <span>(${c.length})</span></h2>`+c.map(x=>`<div class="card" draggable="true" data-id="${x.id}"><b>${esc(x.name)}</b><small>${esc(x.company)}</small><small>${esc(x.email)}</small><small>${esc(x.phone)}</small><small>${esc((x.categories||[]).join(', '))}</small>${x.total?`<small><b>${money(x.total)}</b></small>`:''}<small>${x.date}</small></div>`).join('')+'</div>';}).join('');
+ $('#kpis').innerHTML=[['Leads totales',d.leads],['Oportunidades activas',d.active],['Cotizaciones enviadas',d.quotes],['Ventas ganadas',d.won],['Ventas perdidas',d.lost]].map(([a,n])=>`<div class="kpi"><b>${n}</b><span>${a}</span></div>`).join('');
+ $('#top').innerHTML=d.top.map(p=>`<div>${esc(p.name)} — <b>${p.qty}</b> u.</div>`).join('')||'<i>Sin ventas todavía</i>';
+ $('#low').innerHTML=d.low.map(p=>`<div class="o">${esc(p.name)} — ${p.stock} u.</div>`).join('')||'<i>—</i>';
+ $('#out').innerHTML=d.out.map(p=>`<div class="r">${esc(p.name)}</div>`).join('')||'<i>—</i>';}
+let drag=null;const B=$('#board');
+B.addEventListener('dragstart',e=>{drag=e.target.closest('.card')?.dataset.id;});
+B.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c){e.preventDefault();document.querySelectorAll('.col').forEach(x=>x.classList.toggle('over',x===c));}});
+B.addEventListener('drop',async e=>{e.preventDefault();const c=e.target.closest('.col');if(!c||!drag)return;
+ const r=await fetch('/api/crm/move',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:drag,stage:c.dataset.stage})});
+ if(!r.ok)alert((await r.json()).detail||'No se pudo mover');drag=null;load();});
+B.addEventListener('dragend',()=>document.querySelectorAll('.col').forEach(x=>x.classList.remove('over')));
+load();setInterval(()=>{if(!drag)load();},15000);
+</script></body></html>

@@ -1,0 +1,90 @@
+# Empresa 321! – Plataforma integrada de captación, CRM y ERP
+
+Proyecto de portfolio que simula el circuito comercial de una **distribuidora mayorista B2B** (empresa ficticia):
+un cliente pide una cotización desde una landing page, un **chatbot con IA local** lo atiende y arma el presupuesto,
+el equipo gestiona la oportunidad en un **CRM Kanban** y un **dashboard ERP** muestra ventas y stock en tiempo real.
+
+![Landing](docs/img/landing.png)
+
+## Qué resuelve
+- Captar solicitudes de cotización (RFQ) con datos **validados y normalizados** antes de guardarlos.
+- Separar correctamente **lead, solicitud, cliente y oportunidad** (una persona puede pedir varias cotizaciones sin pisar datos anteriores).
+- Atender al cliente al instante con un asistente que conoce el catálogo, el stock y los precios, sin enviar datos a servicios externos.
+- Seguir cada oportunidad por etapas y medir resultados por período.
+
+## Flujo de punta a punta
+```mermaid
+flowchart LR
+  A[Landing: formulario RFQ] -->|POST /api/rfq| B[Validación y normalización]
+  B --> C[(PostgreSQL)]
+  C --> D[Código de seguimiento de 16 caracteres]
+  D --> E[Chatbot con Qwen2.5-3B local]
+  E -->|lee| F[(CSV de stock y precios)]
+  E --> G[Presupuesto congelado]
+  G -->|Iniciar compra| H[Venta ganada]
+  G -->|Rechazar| I[Venta perdida]
+  H --> J[Descuenta stock + registra ingreso en .txt]
+  C --> K[CRM Kanban]
+  C --> L[ERP Dashboard]
+  F --> L
+  J --> L
+```
+
+Etapas del pipeline: **Nuevo lead → Pendiente de contacto → Contactado → Cotización enviada → Venta ganada / Venta perdida**.
+Un vendedor puede mover las tarjetas a mano (arrastrar y soltar) cuando gestiona la venta por correo.
+
+## Tecnologías y por qué se eligieron
+| Capa | Tecnología | Cuándo conviene usarla |
+|---|---|---|
+| Backend | **Python + FastAPI + Uvicorn** | APIs rápidas con validación automática y documentación; ideal para prototipar y para integrar IA. |
+| Validación | **Pydantic** | Validar y normalizar en el borde del sistema (CUIT con dígito verificador, teléfonos `+549…`, listas cerradas). |
+| Base de datos | **PostgreSQL** | Datos relacionales con integridad (leads → solicitudes → oportunidades → cotizaciones), transacciones y consultas analíticas. |
+| ORM / driver | **SQLAlchemy 2.0 + Psycopg 3** | Modelar tablas y relaciones en Python sin perder el control de SQL. |
+| IA | **Qwen2.5-3B-Instruct** (local, 4-bit con `bitsandbytes`) sobre **PyTorch + Transformers** | Cuando los datos no deben salir de la empresa, se busca costo fijo o se necesita funcionar sin internet. A cambio exige GPU y rinde menos que modelos grandes. |
+| Frontend | **HTML, CSS y JavaScript sin frameworks** (gráficos en SVG) | Interfaces livianas, sin build ni dependencias, fáciles de desplegar junto al backend. |
+| Datos operativos | **CSV y TXT** | Catálogo y registro de ventas simples y editables para un prototipo; en producción se migrarían a tablas. |
+
+## Decisiones de diseño
+- **Una oportunidad por cada RFQ**: una nueva solicitud nunca sobrescribe una anterior.
+- **Cotización congelada**: se guarda una copia de productos y precios al emitirla; cambiar el catálogo después no la altera.
+- **Reglas determinísticas antes que IA**: el stock, los precios y los totales los calcula el sistema; el modelo solo conversa. Así no inventa cifras.
+- **Honeypot anti-bots** y rangos de fecha validados en el servidor.
+
+## Estructura
+```
+main.py          # app FastAPI, endpoint RFQ, páginas y arranque
+models.py        # leads, rfq_requests, customers, opportunities
+crm.py           # pipeline, chat, cotizaciones, API del Kanban
+erp.py           # estadísticas por período y edición de stock/precios
+chatbot.py       # mensajes, detección de compra y modelo local
+catalog.py       # lectura/escritura de CSV y registro de ventas
+schemas.py       # validación y normalización (Pydantic)
+static/          # index.html (landing), crm.html, erp.html
+data_empresa/    # CSV de ejemplo de stock y precios
+chatbot_config_files/prompt.txt   # instrucciones y descripciones de productos
+```
+
+## Instalación (Windows, Python 3.10)
+1. Instalar **PostgreSQL** y crear la base: `CREATE DATABASE empresa321 ENCODING 'UTF8' TEMPLATE template0;`
+2. Crear y activar el entorno: `python -m venv venv310` y `venv310\Scripts\activate`
+3. Instalar PyTorch con CUDA 12.6 y luego el resto:
+   ```
+   python -m pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu126 --extra-index-url https://pypi.org/simple
+   pip install -r requirements.txt
+   ```
+4. Copiar `.env.example` a `.env` y completar `DATABASE_URL` (codificar caracteres especiales de la contraseña).
+5. Descargar el modelo: `python download_model.py`
+6. Iniciar: `uvicorn main:app`
+
+Páginas: `http://localhost:8000` (landing), `/crm` (Kanban), `/erp` (dashboard).
+Sin GPU el chatbot funciona en CPU, pero es mucho más lento.
+
+## Limitaciones conocidas y próximos pasos
+- `/crm` y `/erp` **no tienen autenticación** (agregar login y roles antes de publicarlos).
+- Las tablas `customers` y `opportunities` existen, pero la conversión de lead a cliente todavía no tiene flujo.
+- Empresa y contacto no están en tablas separadas (hoy los representa el lead).
+- Stock y ventas en archivos: sin control de concurrencia; migrar a PostgreSQL.
+- Sin migraciones (Alembic) ni tests automatizados.
+
+## Autor
+**Matías Nicolás Rodríguez** · [GitHub](https://github.com/mattrodriguez-dev) · [LinkedIn](https://www.linkedin.com/in/matias-nicolas-rodriguez-906721408/)

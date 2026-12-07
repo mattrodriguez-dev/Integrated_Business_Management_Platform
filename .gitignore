@@ -1,0 +1,25 @@
+# Secretos y configuración local
+.env
+*.env
+!.env.example
+contraseña*
+*contraseña*
+archivo sin contraseña real/
+
+# Entornos y caché de Python
+venv*/
+.venv/
+__pycache__/
+*.pyc
+
+# Modelo de IA (varios GB, se descarga con download_model.py)
+llm_models/*
+!llm_models/.gitkeep
+
+# Datos generados al usar el sistema (pueden contener emails reales)
+data_empresa/ingresos_por_ventas.txt
+
+# Editor / sistema
+.vscode/
+.idea/
+Thumbs.db
