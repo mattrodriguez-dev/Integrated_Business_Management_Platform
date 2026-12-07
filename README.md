@@ -94,10 +94,10 @@ Páginas: `http://localhost:8000` (landing), `/crm` (Kanban), `/erp` (dashboard)
 Sin GPU el chatbot funciona en CPU, pero es mucho más lento.
 
 ## Limitaciones conocidas y próximos pasos
-- `/crm` y `/erp` **no tienen autenticación** (Pronto añadiré un inicio de sesión y un sistema basado en roles para proporcionar acceso a las funciones de CRM y ERP).
+- `/crm` y `/erp` **no tienen autenticación** (en futuras versiones añadiré un inicio de sesión y un sistema basado en roles para proporcionar acceso a las funciones de CRM y ERP).
 - Las tablas `customers` y `opportunities` existen, pero la conversión de lead a cliente todavía no tiene flujo.
 - Empresa y contacto no están en tablas separadas (hoy los representa el lead).
-- Stock y ventas en archivos: sin control de concurrencia; migrar a PostgreSQL.
+- Stock y ventas en archivos: sin control de concurrencia; en futuras versiones lo migraré a PostgreSQL.
 - Sin migraciones (Alembic) ni tests automatizados.
 
 ## Autor
