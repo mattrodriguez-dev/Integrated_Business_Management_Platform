@@ -4,13 +4,27 @@ Proyecto de portfolio que simula el circuito comercial de una **distribuidora ma
 un cliente pide una cotización desde una landing page, un **chatbot con IA local** lo atiende y arma el presupuesto,
 el equipo gestiona la oportunidad en un **CRM Kanban** y un **dashboard ERP** muestra ventas y stock en tiempo real.
 
-![Landing](docs/img/landing.png)
-
 ## Qué resuelve
 - Captar solicitudes de cotización (RFQ) con datos **validados y normalizados** antes de guardarlos.
 - Separar correctamente **lead, solicitud, cliente y oportunidad** (una persona puede pedir varias cotizaciones sin pisar datos anteriores).
 - Atender al cliente al instante con un asistente que conoce el catálogo, el stock y los precios, sin enviar datos a servicios externos.
 - Seguir cada oportunidad por etapas y medir resultados por período.
+
+## Capturas
+**1. Landing page con formulario de cotización (RFQ)**
+![Landing page con el formulario RFQ](docs/img/01-landing-formulario-rfq.png)
+
+**2. Asistente Comercial Chatbot: arma el presupuesto y cierra la compra**
+![Chat con el asistente comercial](docs/img/02-chatbot-comercial.png)
+
+**3. CRM con pipeline comercial tipo Kanban**
+![CRM Kanban](docs/img/03-crm-kanban.png)
+
+**4. Dashboard ERP con estadísticas por período y tablas de stock editables**
+![Dashboard ERP](docs/img/04-dashboard-erp.png)
+
+**5. Datos guardados en PostgreSQL (consola psql)**
+![Consulta en psql](docs/img/05-postgresql-psql.png)
 
 ## Flujo de punta a punta
 ```mermaid
