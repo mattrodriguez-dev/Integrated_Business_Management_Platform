@@ -98,7 +98,7 @@ chatbot_config_files/prompt.txt   # instrucciones y descripciones de productos
 5. Descargar el modelo: `python download_model.py`
 6. Iniciar: `uvicorn main:app`
 
-Páginas: `http://localhost:8000` (landing), `/crm` (Kanban), `/erp` (dashboard).
+Páginas de uso: `http://localhost:8000` (landing page), `/crm` (pipeline comercial tipo Kanban), `/erp` (dashboard).
 
 Sin GPU el chatbot funciona en CPU, pero es mucho más lento (testeado con éxito en una Nvidia GeForce RTX 3050 VRAM 6GB usando la configuración de parámetros definidas en el programa).
 
