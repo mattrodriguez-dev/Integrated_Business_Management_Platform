@@ -4,6 +4,14 @@ Proyecto de portfolio que simula el circuito comercial de una **distribuidora ma
 un cliente pide una cotización desde una landing page, un **chatbot con IA local** lo atiende y arma el presupuesto,
 el equipo gestiona la oportunidad en un **CRM Kanban** y un **dashboard ERP** muestra ventas y stock en tiempo real.
 
+## Qué incluye esta plataforma integrada
+- Una interfaz comercial para captar solicitudes (landing page y RFQ).
+- Una arquitectura de backend, base de datos e integración de componentes.
+- Un chatbot basado en un modelo de lenguaje local Qwen2.5-3B-Instruct.
+- Acceso a información estructurada mediante CSV.
+- Un CRM con un pipeline comercial tipo Kanban.
+- Una estructura de gestión empresarial tipo ERP, que está en proceso de ampliarse hacia un ERP completo (ver apartado de Limitaciones conocidas y próximos pasos).
+
 ## Qué resuelve
 - Captar solicitudes de cotización (RFQ) con datos **validados y normalizados** antes de guardarlos.
 - Separar correctamente **lead, solicitud, cliente y oportunidad** (una persona puede pedir varias cotizaciones sin pisar datos anteriores).
@@ -97,8 +105,8 @@ Sin GPU el chatbot funciona en CPU, pero es mucho más lento.
 - `/crm` y `/erp` **no tienen autenticación** (en futuras versiones añadiré un inicio de sesión y un sistema basado en roles para proporcionar acceso a las funciones de CRM y ERP).
 - Las tablas `customers` y `opportunities` existen, pero la conversión de lead a cliente todavía no tiene flujo.
 - Empresa y contacto no están en tablas separadas (hoy los representa el lead).
-- Stock y ventas en archivos: sin control de concurrencia; en futuras versiones lo migraré a PostgreSQL.
-- Sin migraciones (Alembic) ni tests automatizados.
+- Stock y ventas en archivos: sin control de concurrencia; en futuras versiones lo migraré a un motor de base de datos PostgreSQL.
+- Aún sin migraciones (Alembic) ni tests automatizados.
 
 ## Autor
 **Matías Nicolás Rodríguez** · [GitHub](https://github.com/mattrodriguez-dev) · [LinkedIn](https://www.linkedin.com/in/matias-nicolas-rodriguez-906721408/)
