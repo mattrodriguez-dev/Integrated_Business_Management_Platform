@@ -104,11 +104,12 @@ Sin GPU el chatbot funciona en CPU, pero es considerablemente más lento.
 Este sistema fue testeado con éxito en una NVIDIA GeForce RTX 3050 VRAM 6GB usando la configuración de parámetros definidas en el programa.
 
 ## Limitaciones conocidas y próximos pasos
-- `/crm` y `/erp` **no tienen autenticación** (en futuras versiones añadiré un inicio de sesión y un sistema basado en roles para proporcionar acceso a las funciones de CRM y ERP).
-- Las tablas `customers` y `opportunities` existen, pero la conversión de lead a cliente todavía no tiene flujo.
-- Empresa y contacto no están en tablas separadas (hoy los representa el lead).
-- Stock y ventas en archivos: sin control de concurrencia; en futuras versiones lo migraré a un motor de base de datos PostgreSQL.
-- Aún sin migraciones (Alembic) ni tests automatizados.
+- Valorización y clasificación ABC: actualmente, el análisis ABC utiliza el campo price, correspondiente al precio de venta al cliente. Por lo tanto, la clasificación representa la participación de cada producto en el valor comercial del inventario actual, y no su costo de adquisición ni su valor de consumo. En futuras versiones incorporaré información de costos para implementar una valorización del inventario mediante métodos **FIFO**, **LIFO** o **PPP (Precio Promedio Ponderado)**, y permitir distintos criterios de análisis ABC.
+- Autenticación y autorización: los módulos `/crm` y `/erp` todavía **no cuentan con autenticación**. Está previsto incorporar un sistema de inicio de sesión y control de acceso basado en roles (RBAC), para gestionar los permisos sobre las distintas funcionalidades.
+- Conversión de leads: las tablas `customers` y `opportunities` ya están definidas en la base de datos, pero todavía no está implementado el flujo completo de conversión de un lead en cliente y su posterior vinculación con una oportunidad comercial.
+- Modelo de datos comerciales: actualmente, la información de empresa y contacto se encuentra representada conjuntamente en la entidad lead. En futuras versiones evaluaré su separación en entidades independientes para mejorar la normalización y permitir gestionar múltiples contactos por empresa.
+- Persistencia de inventario y ventas: actualmente, el stock y las ventas se almacenan en archivos, sin mecanismos de control de concurrencia ni garantías transaccionales. Está prevista su migración a PostgreSQL para centralizar la persistencia, asegurar la integridad de los datos y permitir operaciones concurrentes.
+- Migraciones y testing: todavía no se implementaron migraciones de esquema mediante **Alembic** ni pruebas automatizadas. Ambas funcionalidades están previstas para mejorar la mantenibilidad, la trazabilidad de los cambios y la confiabilidad del sistema.
 
 ## Autor
 **Matías Nicolás Rodríguez** · [GitHub](https://github.com/mattrodriguez-dev) · [LinkedIn](https://www.linkedin.com/in/matias-nicolas-rodriguez-906721408/)
