@@ -27,6 +27,16 @@ h1{margin:0;font-size:24px}.k{color:#a05472}.sub{font-size:12px;color:var(--mut)
 table{border-collapse:collapse;width:100%;font-size:12px}th{position:sticky;top:0;background:#f4eaf8;text-align:left;padding:6px;border-bottom:1px solid var(--line);z-index:1}
 td{border-bottom:1px solid #eee;padding:0}td input{width:100%;border:0;background:transparent;font:12px inherit;font-family:inherit;padding:6px;color:var(--ink)}
 td input:focus{outline:2px solid var(--plum);background:#fff8fc}td input.ok{background:#e4f6ea}td:nth-child(1){min-width:170px}
+.hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.hd h3{margin:0 auto 0 0}
+.hd label{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.hd select{font:12px inherit;font-family:inherit;border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff;max-width:230px}
+.sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.sm{border-radius:10px;padding:8px 10px;font-size:11px;display:grid;gap:2px;background:#f7eefb;color:var(--mut)}.sm b{font-size:13px;color:var(--ink)}
+.sm.cA{border-left:4px solid #a21d5b}.sm.cB{border-left:4px solid #c58cff}.sm.cC{border-left:4px solid #cfc5da}
+.cls{display:inline-block;min-width:24px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700;font-size:11px}
+.cls.cA{background:#a21d5b;color:#fff}.cls.cB{background:#c58cff}.cls.cC{background:#e3dcea}
+.abc td{padding:6px}.abc td:first-child{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{font-size:11px;color:var(--mut);margin:4px 0 8px}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}.tbs{grid-template-columns:1fr}}
 </style></head><body>
 <div class="top"><div><h1>Dashboard <span class="k">ERP</span> – Empresa 321!</h1><p class="sub">Resumen general de la gestión de su empresa</p></div>
@@ -44,6 +54,17 @@ td input:focus{outline:2px solid var(--plum);background:#fff8fc}td input.ok{back
  </div>
 </div>
 <div class="box" style="margin-top:14px"><h3>Control de tablas de stock y precio unitario de los productos <small>Los cambios se guardan al confirmar cada celda</small></h3><div class="tbs" id="tables"></div></div>
+<div class="grid" style="margin-top:14px">
+ <div class="box"><div class="hd"><h3>Evolución de stock en el tiempo</h3>
+  <label>categoría: <select id="scat"><option value="">Todas</option></select></label>
+  <label>producto: <select id="sprod"></select></label></div>
+  <div class="leg"><span><i></i><span id="sl1"></span></span></div><div id="sline"></div></div>
+ <div class="box"><h3>Sistema ABC de inventarios de productos disponibles</h3>
+  <div class="sums" id="abcsum"></div>
+  <p class="note" id="abcnote"></p>
+  <div class="sc" style="max-height:230px"><table class="abc"><thead><tr><th>Producto</th><th>Stock</th><th>Valor</th><th>% acum.</th><th>Clase</th></tr></thead><tbody id="abctb"></tbody></table></div>
+  <p class="note">Clase A: productos que suman el 80 % del valor · B: el 15 % siguiente · C: el 5 % restante. Valor = stock × precio unitario.</p></div>
+</div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=x=>'$ '+Math.round(x).toLocaleString('es-AR');
@@ -68,14 +89,35 @@ async function load(){const s=$('#from').value,e=$('#to').value;if(!s||!e)return
  $('#l1').textContent=`Ventas ${fmt(s)} - ${fmt(e)}`;document.querySelectorAll('.per').forEach(x=>x.textContent=`${fmt(s)} - ${fmt(e)}`);
  line(d);donut('#d1',d.client_types,d.client_total);donut('#d2',d.channels,d.channel_total);
  const mx=Math.max(1,...d.categories.map(c=>c.amount));
- $('#bars').innerHTML=d.categories.map(c=>`<div class="bar"><span>${esc(c.name)}</span><span><i style="width:${100*c.amount/mx}%"></i></span><span>${money(c.amount)}</span></div>`).join('')||'<div class="empty">Sin ventas en el período</div>';}
-async function loadCat(){const c=await (await fetch('/api/erp/catalog')).json();
+ $('#bars').innerHTML=d.categories.map(c=>`<div class="bar"><span>${esc(c.name)}</span><span><i style="width:${100*c.amount/mx}%"></i></span><span>${money(c.amount)}</span></div>`).join('')||'<div class="empty">Sin ventas en el período</div>';loadStock();}
+async function loadCat(){const c=await (await fetch('/api/erp/catalog')).json();CAT=c;fillCats();
  $('#tables').innerHTML=Object.entries(c).map(([cat,rows])=>`<div class="tb"><h4>${esc(cat)}</h4><div class="sc"><table><thead><tr><th>Producto</th><th>Precio Unitario</th><th>Stock disponible</th></tr></thead><tbody>`+rows.map((p,i)=>`<tr data-cat="${esc(cat)}" data-i="${i}"><td><input data-f="name" value="${esc(p.name)}"></td><td><input data-f="price" type="number" min="0" step="any" value="${p.price}"></td><td><input data-f="stock" type="number" min="0" step="1" value="${p.stock}"></td></tr>`).join('')+'</tbody></table></div></div>').join('');}
 $('#tables').addEventListener('change',async e=>{const t=e.target,tr=t.closest('tr');if(!tr)return;const f=t.dataset.f,b={category:tr.dataset.cat,index:+tr.dataset.i};
  if(f==='name')b.name=t.value;else{if(t.value===''||isNaN(+t.value)){loadCat();return;}b[f]=+t.value;}
  const r=await fetch('/api/erp/catalog/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
- if(r.ok){t.classList.add('ok');setTimeout(()=>t.classList.remove('ok'),900);}else{const j=await r.json().catch(()=>({}));alert(typeof j.detail==='string'?j.detail:'Valor inválido');loadCat();}});
+ if(r.ok){t.classList.add('ok');setTimeout(()=>t.classList.remove('ok'),900);loadAbc();if(f==='name')loadCat();else loadStock();}else{const j=await r.json().catch(()=>({}));alert(typeof j.detail==='string'?j.detail:'Valor inválido');loadCat();}});
 $('#pre').onchange=()=>{preset();load();};$('#from').onchange=$('#to').onchange=()=>{$('#pre').value='custom';load();};
-preset();load();loadCat();
-setInterval(()=>{load();if(!document.activeElement.closest('#tables'))loadCat();},30000);
+let CAT={};
+function fillCats(){const cs=$('#scat'),cur=cs.value;cs.innerHTML='<option value="">Todas</option>'+Object.keys(CAT).map(c=>`<option>${esc(c)}</option>`).join('');cs.value=cur;fillProds();}
+function fillProds(){const ps=$('#sprod'),cur=ps.value,c=$('#scat').value,list=[];
+ Object.entries(CAT).forEach(([k,rows])=>{if(!c||c===k)rows.forEach(p=>list.push([k,p.name]));});
+ ps.innerHTML=list.map(([k,n])=>`<option value="${esc(k+'\t'+n)}">${esc(n)}</option>`).join('');
+ if([...ps.options].some(o=>o.value===cur))ps.value=cur;loadStock();}
+$('#scat').onchange=fillProds;$('#sprod').onchange=loadStock;
+function drawStock(d){const W=640,H=230,L=58,R=12,T=12,B=26,n=d.labels.length,mx=Math.max(4,Math.ceil(Math.max(...d.values)*1.15));
+ const x=i=>L+(n<2?0:i*(W-L-R)/(n-1)),y=v=>T+(H-T-B)*(1-v/mx),pts=d.values.map((v,i)=>x(i)+','+y(v)).join(' ');
+ let g='';for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eadff3"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#5b5566">${Math.round(v)} unids</text>`;}
+ const st=Math.max(1,Math.ceil(n/6));d.labels.forEach((l,i)=>{if(i%st===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#5b5566">${l.slice(8)}/${l.slice(5,7)}</text>`;});
+ const dots=n<=45?d.values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="#a21d5b"/>`).join(''):'';
+ $('#sline').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="ar2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0508f" stop-opacity=".25"/><stop offset="1" stop-color="#e0508f" stop-opacity="0"/></linearGradient></defs>${g}<polygon points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}" fill="url(#ar2)"/><polyline points="${pts}" fill="none" stroke="#a21d5b" stroke-width="2.5"/>${dots}</svg>`;}
+async function loadStock(){const v=$('#sprod').value,s=$('#from').value,e=$('#to').value;
+ if(!v||!s||!e){$('#sline').innerHTML='<div class="empty">Sin productos</div>';return;}
+ const[c,n]=v.split('\t');const r=await fetch(`/api/erp/stock-history?category=${encodeURIComponent(c)}&product=${encodeURIComponent(n)}&start=${s}&end=${e}`);
+ if(!r.ok)return;$('#sl1').textContent=`${n} · ${fmt(s)} - ${fmt(e)}`;drawStock(await r.json());}
+async function loadAbc(){const d=await (await fetch('/api/erp/abc')).json();
+ $('#abcsum').innerHTML=['A','B','C'].map(k=>{const s=d.summary[k];return `<div class="sm c${k}"><b>Clase ${k}</b><span>${s.count} productos (${s.pct_items}%)</span><span>${money(s.value)} · ${s.pct_value}% del valor</span></div>`;}).join('');
+ $('#abcnote').textContent=`Valor total del inventario: ${money(d.total)}`+(d.out_of_stock?` · ${d.out_of_stock} productos sin stock no se incluyen`:'');
+ $('#abctb').innerHTML=d.items.map(p=>`<tr><td title="${esc(p.name)}">${esc(p.name)}</td><td>${p.stock}</td><td>${money(p.value)}</td><td>${p.cum}%</td><td><span class="cls c${p.cls}">${p.cls}</span></td></tr>`).join('');}
+preset();load();loadCat();loadAbc();
+setInterval(()=>{load();if(!document.activeElement.closest('#tables'))loadCat();else loadStock();loadAbc();},30000);
 </script></body></html>
