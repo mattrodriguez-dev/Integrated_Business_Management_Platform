@@ -1,6 +1,7 @@
 """Lectura/escritura de los .csv de stock y registro de ventas en .txt."""
 import csv
 from datetime import datetime
+import stock_log
 from database import BASE_DIR
 from schemas import CATEGORIES
 
@@ -27,16 +28,20 @@ def all_catalog():
 
 
 def discount_stock(items):
+    moves = []
     for cat in {i["category"] for i in items}:
         rows = read_cat(cat)
         for it in (i for i in items if i["category"] == cat):
             for r in rows:
                 if r["name"] == it["name"]:
+                    before = r["stock"]
                     r["stock"] = max(0, r["stock"] - it["qty"])
+                    moves.append((cat, r["name"], before, r["stock"]))
         with open(_path(cat), "w", newline="", encoding="utf-8-sig") as f:
             w = csv.writer(f)
             w.writerow(["Producto", "Precio Unitario", "Stock disponible"])
             w.writerows([[r["name"], r["price"], r["stock"]] for r in rows])
+    stock_log.record(moves, "venta")
 
 
 def register_sale(lead_id, email, total):

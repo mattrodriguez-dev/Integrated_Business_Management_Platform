@@ -12,6 +12,8 @@ import catalog
 from crm import Deal, Quote
 from database import engine, BASE_DIR
 from models import Lead
+import stock_log
+from stock_log import StockMove
 from schemas import CATEGORIES, CLIENT_TYPES
 
 router = APIRouter()
@@ -104,6 +106,7 @@ def edit_catalog(b: EditIn):
         if not 0 <= b.index < len(rows):
             raise HTTPException(404, "Producto inexistente")
         r = rows[b.index]
+        old_name, old_stock = r["name"], r["stock"]
         if b.name is not None:
             name = " ".join(b.name.split())
             if not name or len(name) > 200:
@@ -118,4 +121,62 @@ def edit_catalog(b: EditIn):
         if b.stock is not None:
             r["stock"] = b.stock
         catalog.save_cat(b.category, rows)
+        if r["name"] != old_name:
+            stock_log.rename(b.category, old_name, r["name"])
+        if r["stock"] != old_stock:
+            stock_log.record([(b.category, r["name"], old_stock, r["stock"])], "edición")
     return {"ok": True, "name": r["name"], "price": r["price"], "stock": r["stock"]}
+
+
+@router.get("/api/erp/stock-history")
+def stock_history(category: str, product: str, start: date, end: date):
+    if end < start or (end - start).days > 730:
+        raise HTTPException(422, "Rango de fechas inválido")
+    cur = next((p["stock"] for p in catalog.read_cat(category) if p["name"] == product), None)
+    if cur is None:
+        raise HTTPException(404, "Producto inexistente")
+    with Session(engine) as db:
+        moves = db.scalars(select(StockMove).where(StockMove.category == category, StockMove.product == product)
+                           .order_by(StockMove.id)).all()
+    dated = [(m.at.astimezone().date(), m) for m in moves]
+    today = date.today()
+
+    def on(day):  # stock al final de ese día
+        if day >= today:
+            return cur
+        last = None
+        for d, m in dated:
+            if d <= day:
+                last = m
+            else:
+                break
+        return last.after if last else (moves[0].before if moves else cur)
+
+    n = (end - start).days + 1
+    days = [start + timedelta(days=i) for i in range(n)]
+    return {"labels": [d.isoformat() for d in days], "values": [on(d) for d in days]}
+
+
+@router.get("/api/erp/abc")
+def abc():
+    """Clasificación ABC del inventario actual por valor (stock x precio): A = 80 % del valor, B = 15 %, C = 5 %."""
+    prods = [p for rows in catalog.all_catalog().values() for p in rows]
+    items = sorted(({"name": p["name"], "category": p["category"], "stock": p["stock"], "price": p["price"],
+                     "value": round(p["stock"] * p["price"], 2)} for p in prods if p["stock"] > 0),
+                   key=lambda x: -x["value"])
+    total = sum(i["value"] for i in items)
+    cum = 0.0
+    for i in items:
+        before = 100 * cum / total if total else 100
+        i["cls"] = "A" if before < 80 else "B" if before < 95 else "C"
+        cum += i["value"]
+        i["cum"] = round(100 * cum / total, 1) if total else 0
+    summ = {k: {"count": 0, "value": 0.0} for k in "ABC"}
+    for i in items:
+        summ[i["cls"]]["count"] += 1
+        summ[i["cls"]]["value"] += i["value"]
+    for s in summ.values():
+        s["pct_items"] = round(100 * s["count"] / len(items), 1) if items else 0
+        s["pct_value"] = round(100 * s["value"] / total, 1) if total else 0
+        s["value"] = round(s["value"], 2)
+    return {"items": items, "summary": summ, "total": round(total, 2), "out_of_stock": len(prods) - len(items)}
